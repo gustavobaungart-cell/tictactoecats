@@ -11,6 +11,15 @@
  * inválido, o jogo tem que abrir jogável com os glifos X e O. Nenhuma figurinha
  * embutida pode ser pré-requisito para o jogo funcionar.
  *
+ * CATÁLOGO EMBUTIDO: 4 figurinhas por lado — `carol*` para X, `gato*` para O —
+ * em `assets/pieces/`, com `carol1` e `gato1` como padrão. O usuário troca entre
+ * elas pelo seletor do próprio lado, ou carrega uma imagem dele.
+ *
+ * CARREGAMENTO SOB DEMANDA, e isto é critério de aceite: as 8 somam ~1MB, o que
+ * é peso demais para a abertura em rede móvel. Só os dois padrão (~260KB) podem
+ * ser carregados de saída. As outras 6 carregam quando o seletor daquele lado
+ * abrir — nunca antes. Nada de `<img>` escondida no HTML nem preload das seis.
+ *
  * PROCESSAMENTO DE IMAGEM — as figurinhas de origem são 256x256 com margem
  * transparente larga e o sujeito descentralizado, então renderizar cru numa
  * célula de ~90px desperdiça metade da área e fica ilegível. Ao carregar uma

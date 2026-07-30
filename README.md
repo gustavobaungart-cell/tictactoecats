@@ -5,7 +5,8 @@ Jogo da velha para web, com figurinhas no lugar de X e O.
 - Só o jogo na página: sem landing, sem tela de configuração, sem multiplayer online.
 - **vs Computador** em três dificuldades — fácil, médio e difícil (invencível).
 - **2 jogadores** no mesmo aparelho.
-- Cada lado aceita uma imagem própria como peça. Funciona com os `.webp` de
+- Peças configuráveis: 4 figurinhas embutidas por lado (`carol*` para X,
+  `gato*` para O), ou qualquer imagem sua. Funciona com os `.webp` de
   figurinhas do WhatsApp salvas no aparelho.
 
 Sem dependências e sem etapa de build: HTML, CSS e ES modules servidos como
@@ -38,6 +39,10 @@ percorre toda partida alcançável e falha se a IA perder uma única vez.
 | `src/ui.js` | Tela, toque/teclado, orquestração da partida |
 | `src/pieces.js` | Peças: imagem por lado, processamento e persistência |
 | `assets/pieces/manifest.json` | Catálogo de figurinhas embutidas (vazio ⇒ glifos X/O) |
+| `assets/pieces/*.webp` | Figurinhas embutidas, 256×256 com transparência |
 
 `manifest.json` com `options` vazio é estado **válido**: o jogo abre jogável com
 os glifos X e O. Nenhuma figurinha embutida é pré-requisito para funcionar.
+
+As 8 figurinhas somam ~1MB, então só as duas padrão (`carol1`, `gato1`) são
+carregadas na abertura. As outras carregam quando o seletor do lado é aberto.

@@ -1,16 +1,30 @@
 {
   "version": 1,
-  "note": "Catalogo de figurinhas embutidas. options[] vazio faz o jogo cair no glifo X/O -- e isso e um estado valido e suportado, nao um erro. Popular este arquivo e a unica mudanca necessaria para shipar (ou deixar de shipar) figurinhas com o repo.",
+  "note": "Catalogo de figurinhas embutidas, por lado. `default` aponta o id usado quando nao ha nada salvo. options[] vazio continua sendo estado valido: o jogo cai no glifo X/O. Arquivos sao relativos a esta pasta.",
+  "loading": {
+    "eager": ["carol1", "gato1"],
+    "hint": "Somente os dois defaults sao pre-carregados (~260KB). As outras 6 (total das 8: ~1MB) devem carregar sob demanda, quando o seletor daquele lado abrir."
+  },
   "bundled": {
     "X": {
       "label": "Carol",
-      "default": null,
-      "options": []
+      "default": "carol1",
+      "options": [
+        { "id": "carol1", "file": "carol1.webp", "label": "Carol 1" },
+        { "id": "carol2", "file": "carol2.webp", "label": "Carol 2" },
+        { "id": "carol3", "file": "carol3.webp", "label": "Carol 3" },
+        { "id": "carol4", "file": "carol4.webp", "label": "Carol 4" }
+      ]
     },
     "O": {
       "label": "Gato",
-      "default": null,
-      "options": []
+      "default": "gato1",
+      "options": [
+        { "id": "gato1", "file": "gato1.webp", "label": "Gato 1" },
+        { "id": "gato2", "file": "gato2.webp", "label": "Gato 2" },
+        { "id": "gato3", "file": "gato3.webp", "label": "Gato 3" },
+        { "id": "gato4", "file": "gato4.webp", "label": "Gato 4" }
+      ]
     }
   }
 }
