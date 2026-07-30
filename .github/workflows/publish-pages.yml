@@ -6,12 +6,27 @@ on:
 permissions:
   contents: read
   pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-  publish:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Solicitar build do site
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
+      - name: Baixar o site
+        uses: actions/checkout@v4
+      - name: Configurar o GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Empacotar o site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Publicar o site
+        id: deployment
+        uses: actions/deploy-pages@v4
