@@ -2,6 +2,8 @@
 
 **Carol vs Gatos**: jogo da velha para web, com figurinhas no lugar de X e O.
 
+[Jogar agora](https://gustavobaungart-cell.github.io/tictactoecats/)
+
 - Só o jogo na página: sem landing, sem tela de configuração, sem multiplayer online.
 - **vs Computador** em três dificuldades — fácil, médio e difícil (invencível).
 - **2 jogadores** no mesmo aparelho.
