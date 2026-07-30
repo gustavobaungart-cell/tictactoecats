@@ -32,7 +32,7 @@ export const LINES = [
  * @returns {Array<'X'|'O'|null>} array novo de 9 posições EMPTY
  */
 export function createBoard() {
-  throw new Error('not implemented')
+  return Array(9).fill(EMPTY)
 }
 
 /**
@@ -41,7 +41,13 @@ export function createBoard() {
  * @returns {number[]} vazio quando o jogo acabou por vitória — ver `status`
  */
 export function legalMoves(board) {
-  throw new Error('not implemented')
+  if (winner(board)) return []
+
+  const moves = []
+  for (let index = 0; index < board.length; index++) {
+    if (board[index] === EMPTY) moves.push(index)
+  }
+  return moves
 }
 
 /**
@@ -50,7 +56,9 @@ export function legalMoves(board) {
  * @returns {'X'|'O'}
  */
 export function currentPlayer(board) {
-  throw new Error('not implemented')
+  const xCount = board.filter(cell => cell === X).length
+  const oCount = board.filter(cell => cell === O).length
+  return xCount === oCount ? X : O
 }
 
 /**
@@ -66,7 +74,19 @@ export function currentPlayer(board) {
  * @returns {Array<'X'|'O'|null>} tabuleiro novo
  */
 export function applyMove(board, index, player) {
-  throw new Error('not implemented')
+  if (!Number.isInteger(index) || index < 0 || index > 8) {
+    throw new Error('Índice fora do tabuleiro')
+  }
+  if (status(board).over) {
+    throw new Error('O jogo já terminou')
+  }
+  if (board[index] !== EMPTY) {
+    throw new Error('Casa ocupada')
+  }
+
+  const nextBoard = [...board]
+  nextBoard[index] = player
+  return nextBoard
 }
 
 /**
@@ -75,7 +95,13 @@ export function applyMove(board, index, player) {
  * @returns {{player: 'X'|'O', line: number[]} | null} `line` é a trinca de LINES
  */
 export function winner(board) {
-  throw new Error('not implemented')
+  for (const line of LINES) {
+    const [a, b, c] = line
+    if (board[a] !== EMPTY && board[a] === board[b] && board[a] === board[c]) {
+      return { player: board[a], line }
+    }
+  }
+  return null
 }
 
 /**
@@ -84,7 +110,7 @@ export function winner(board) {
  * @returns {boolean}
  */
 export function isDraw(board) {
-  throw new Error('not implemented')
+  return winner(board) === null && board.every(cell => cell !== EMPTY)
 }
 
 /**
@@ -94,5 +120,15 @@ export function isDraw(board) {
  *   `turn` é null quando `over` é true.
  */
 export function status(board) {
-  throw new Error('not implemented')
+  const won = winner(board)
+  const draw = won === null && board.every(cell => cell !== EMPTY)
+  const over = won !== null || draw
+
+  return {
+    over,
+    winner: won?.player ?? null,
+    line: won?.line ?? null,
+    draw,
+    turn: over ? null : currentPlayer(board),
+  }
 }
