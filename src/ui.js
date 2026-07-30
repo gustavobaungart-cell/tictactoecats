@@ -40,7 +40,7 @@ import {
   processImage,
   resetPieces,
   setPiece,
-} from './pieces.js'
+} from './pieces.js?v=2'
 
 const AI_DELAY_MS = 450
 const SIDES = [X, O]
