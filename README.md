@@ -1,13 +1,13 @@
 # tictactoecats
 
-Jogo da velha para web, com figurinhas no lugar de X e O.
+**Carol vs Gatos**: jogo da velha para web, com figurinhas no lugar de X e O.
 
 - Só o jogo na página: sem landing, sem tela de configuração, sem multiplayer online.
 - **vs Computador** em três dificuldades — fácil, médio e difícil (invencível).
 - **2 jogadores** no mesmo aparelho.
 - Peças configuráveis: 4 figurinhas embutidas por lado (`carol*` para X,
-  `gato*` para O), ou qualquer imagem sua. Funciona com os `.webp` de
-  figurinhas do WhatsApp salvas no aparelho.
+  `gato*` para O), alternadas a cada jogada. A figurinha escolhida inicia a
+  sequência; também é possível acrescentar qualquer imagem sua.
 
 Sem dependências e sem etapa de build: HTML, CSS e ES modules servidos como
 arquivos estáticos.
@@ -44,5 +44,5 @@ percorre toda partida alcançável e falha se a IA perder uma única vez.
 `manifest.json` com `options` vazio é estado **válido**: o jogo abre jogável com
 os glifos X e O. Nenhuma figurinha embutida é pré-requisito para funcionar.
 
-As 8 figurinhas somam ~1MB, então só as duas padrão (`carol1`, `gato1`) são
-carregadas na abertura. As outras carregam quando o seletor do lado é aberto.
+As 8 figurinhas somam ~1MB e carregam sob demanda: quando aparecem numa jogada
+ou quando o seletor do lado é aberto.

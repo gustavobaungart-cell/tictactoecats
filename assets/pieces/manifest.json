@@ -3,7 +3,7 @@
   "note": "Catalogo de figurinhas embutidas, por lado. `default` aponta o id usado quando nao ha nada salvo. options[] vazio continua sendo estado valido: o jogo cai no glifo X/O. Arquivos sao relativos a esta pasta.",
   "loading": {
     "eager": ["carol1", "gato1"],
-    "hint": "Somente os dois defaults sao pre-carregados (~260KB). As outras 6 (total das 8: ~1MB) devem carregar sob demanda, quando o seletor daquele lado abrir."
+    "hint": "Nenhuma imagem fica escondida para preload. Cada figurinha carrega sob demanda quando aparece como proxima jogada ou quando o seletor daquele lado abre."
   },
   "bundled": {
     "X": {

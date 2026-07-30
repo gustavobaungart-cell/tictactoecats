@@ -34,6 +34,7 @@ import { EMPTY, X, O, applyMove, createBoard, status } from './engine.js'
 import { chooseMove } from './ai.js'
 import {
   DEFAULT_PIECES,
+  createPieceSequence,
   loadActivePieces,
   loadBundledCatalog,
   processImage,
@@ -70,6 +71,9 @@ export function mount(root) {
     X: { ...DEFAULT_PIECES.X },
     O: { ...DEFAULT_PIECES.O },
   }
+  let pieceSequences = { X: [pieces.X], O: [pieces.O] }
+  let pieceCursors = { X: 0, O: 0 }
+  let placedPieces = Array(9).fill(null)
   let focusedCell = 0
   let aiTimer = null
   let aiGeneration = 0
@@ -82,7 +86,7 @@ export function mount(root) {
   root.replaceChildren()
   root.classList.add('game')
 
-  const title = element('h1', 'game__title', 'Jogo da Velha')
+  const title = element('h1', 'game__title', 'Carol vs Gatos')
 
   const controls = element('div', 'controls')
   controls.setAttribute('aria-label', 'Controles da partida')
@@ -241,9 +245,9 @@ export function mount(root) {
       button.setAttribute('aria-label', `${name}, lado ${side}. Trocar peça`)
       button.setAttribute('aria-expanded', String(openSide === side))
       button.replaceChildren(
-        pieceNode(pieces[side], side, 'player__piece'),
+        pieceNode(nextPiece(side), side, 'player__piece'),
         playerText(name, side),
-        element('span', 'player__change', 'Trocar peça'),
+        element('span', 'player__change', 'Próxima figurinha · trocar'),
       )
     }
   }
@@ -257,7 +261,8 @@ export function mount(root) {
     cells.forEach((cell, index) => {
       const occupant = board[index]
       const occupied = occupant !== EMPTY
-      cell.replaceChildren(occupied ? pieceNode(pieces[occupant], occupant, 'cell__piece') : '')
+      const placedPiece = placedPieces[index] ?? pieces[occupant]
+      cell.replaceChildren(occupied ? pieceNode(placedPiece, occupant, 'cell__piece') : '')
       cell.classList.toggle('cell--occupied', occupied)
       cell.classList.toggle('cell--win', winningCells.has(index))
       cell.disabled = false
@@ -296,7 +301,9 @@ export function mount(root) {
     if (aiThinking || gameStatus.over || board[index] !== EMPTY) return
     if (mode === 'computer' && gameStatus.turn !== X) return
 
-    board = applyMove(board, index, gameStatus.turn)
+    const turn = gameStatus.turn
+    board = applyMove(board, index, turn)
+    placedPieces[index] = takeNextPiece(turn)
     render()
     if (mode === 'computer' && status(board).turn === O) scheduleAiMove()
   }
@@ -314,6 +321,7 @@ export function mount(root) {
         const move = chooseMove(board, O, difficulty)
         if (generation !== aiGeneration) return
         board = applyMove(board, move, O)
+        placedPieces[move] = takeNextPiece(O)
       } catch {
         notice.textContent = 'Não foi possível calcular a jogada do computador. Reinicie para tentar novamente.'
       } finally {
@@ -337,6 +345,8 @@ export function mount(root) {
   function restartGame() {
     cancelAiMove()
     board = createBoard()
+    placedPieces = Array(9).fill(null)
+    pieceCursors = { X: 0, O: 0 }
     focusedCell = 0
     notice.textContent = ''
     render()
@@ -345,11 +355,18 @@ export function mount(root) {
   async function loadInitialPieces() {
     const revisions = { ...pieceRevision }
     try {
-      const loaded = await loadActivePieces()
+      const [loaded, catalog] = await Promise.all([
+        loadActivePieces(),
+        loadBundledCatalog(),
+      ])
       if (destroyed) return
       for (const side of SIDES) {
         if (pieceRevision[side] === revisions[side] && isPiece(loaded?.[side])) {
           pieces[side] = loaded[side]
+          pieceSequences[side] = createPieceSequence(loaded[side], catalog?.[side])
+          // Se a pessoa jogou antes do manifest terminar de carregar, avança a
+          // sequência para que a próxima casa não repita a primeira figurinha.
+          pieceCursors[side] = board.filter(occupant => occupant === side).length
         }
       }
       render()
@@ -458,6 +475,10 @@ export function mount(root) {
       const { piece, persistence } = await operation()
       if (destroyed || revision !== pieceRevision[side] || !isPiece(piece)) return
       pieces[side] = piece
+      const catalog = await (catalogPromise ||= loadBundledCatalog())
+      if (destroyed || revision !== pieceRevision[side]) return
+      pieceSequences[side] = createPieceSequence(piece, catalog?.[side])
+      pieceCursors[side] = 0
       render()
       if (openSide === side) closePicker()
       notice.textContent = persistence?.persisted === false
@@ -480,6 +501,17 @@ export function mount(root) {
     picker.hidden = true
     renderPlayers()
     playerButtons[side]?.focus()
+  }
+
+  function nextPiece(side) {
+    const sequence = pieceSequences[side]
+    return sequence[pieceCursors[side] % sequence.length] ?? pieces[side]
+  }
+
+  function takeNextPiece(side) {
+    const piece = nextPiece(side)
+    pieceCursors[side] += 1
+    return piece
   }
 
   function destroy() {

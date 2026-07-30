@@ -15,10 +15,10 @@
  * em `assets/pieces/`, com `carol1` e `gato1` como padrão. O usuário troca entre
  * elas pelo seletor do próprio lado, ou carrega uma imagem dele.
  *
- * CARREGAMENTO SOB DEMANDA, e isto é critério de aceite: as 8 somam ~1MB, o que
- * é peso demais para a abertura em rede móvel. Só os dois padrão (~260KB) podem
- * ser carregados de saída. As outras 6 carregam quando o seletor daquele lado
- * abrir — nunca antes. Nada de `<img>` escondida no HTML nem preload das seis.
+ * CARREGAMENTO SOB DEMANDA: as 8 somam ~1MB, o que é peso demais para a abertura
+ * em rede móvel. Só as figurinhas visíveis são carregadas: as próximas entram
+ * conforme as jogadas acontecem ou quando o seletor daquele lado é aberto.
+ * Nada de `<img>` escondida no HTML nem preload das oito.
  *
  * PROCESSAMENTO DE IMAGEM — as figurinhas de origem são 256x256 com margem
  * transparente larga e o sujeito descentralizado, então renderizar cru numa
@@ -73,6 +73,40 @@ export async function loadBundledCatalog() {
 export async function loadActivePieces() {
   await ensureActivePieces()
   return clonePieces(activePieces)
+}
+
+/**
+ * Monta a sequência circular usada nas jogadas de um lado. A peça escolhida
+ * vem primeiro; as outras figurinhas embutidas completam a sequência sem
+ * repetir a escolhida. Uma imagem enviada pelo usuário entra antes do catálogo.
+ *
+ * @param {Piece} activePiece
+ * @param {{options?: Array<{file:string,label:string}>}} sideCatalog
+ * @returns {Piece[]}
+ */
+export function createPieceSequence(activePiece, sideCatalog) {
+  if (!isPiece(activePiece)) throw new TypeError('Peça ativa inválida')
+
+  const bundled = Array.isArray(sideCatalog?.options)
+    ? sideCatalog.options.map(option => ({
+        kind: 'image',
+        src: `${PIECES_BASE_URL}${option.file}`,
+        label: option.label,
+      }))
+    : []
+
+  const selectedIndex = bundled.findIndex(piece => (
+    piece.src === activePiece.src
+    || (activePiece.kind === 'image' && piece.label === activePiece.label)
+  ))
+
+  if (selectedIndex < 0) return [clonePiece(activePiece), ...bundled]
+
+  bundled[selectedIndex] = clonePiece(activePiece)
+  return [
+    ...bundled.slice(selectedIndex),
+    ...bundled.slice(0, selectedIndex),
+  ]
 }
 
 /**

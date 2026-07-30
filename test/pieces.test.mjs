@@ -72,6 +72,40 @@ test('catálogo e peças ativas carregam só metadados e usam os defaults do man
   })
 })
 
+test('sequência alterna todas as figurinhas e começa pela escolhida', async () => {
+  await withBrowserGlobals(memoryStorage(), async () => {
+    const pieces = await freshPiecesModule()
+    const catalog = await pieces.loadBundledCatalog()
+    const chosen = {
+      kind: 'image',
+      src: 'data:image/webp;base64,Y2Fyb2wy',
+      label: 'Carol 2',
+    }
+
+    assert.deepEqual(
+      pieces.createPieceSequence(chosen, catalog.X).map(piece => piece.label),
+      ['Carol 2', 'Carol 3', 'Carol 4', 'Carol 1'],
+    )
+  })
+})
+
+test('imagem enviada entra na sequência antes das figurinhas embutidas', async () => {
+  await withBrowserGlobals(memoryStorage(), async () => {
+    const pieces = await freshPiecesModule()
+    const catalog = await pieces.loadBundledCatalog()
+    const custom = {
+      kind: 'image',
+      src: 'data:image/webp;base64,bWluaGE=',
+      label: 'Minha figurinha',
+    }
+
+    assert.deepEqual(
+      pieces.createPieceSequence(custom, catalog.O).map(piece => piece.label),
+      ['Minha figurinha', 'Gato 1', 'Gato 2', 'Gato 3', 'Gato 4'],
+    )
+  })
+})
+
 test('setPiece persiste e resetPieces remove só as escolhas pedidas', async () => {
   const storage = memoryStorage()
   await withBrowserGlobals(storage, async () => {
