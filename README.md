@@ -1,0 +1,43 @@
+# tictactoecats
+
+Jogo da velha para web, com figurinhas no lugar de X e O.
+
+- Só o jogo na página: sem landing, sem tela de configuração, sem multiplayer online.
+- **vs Computador** em três dificuldades — fácil, médio e difícil (invencível).
+- **2 jogadores** no mesmo aparelho.
+- Cada lado aceita uma imagem própria como peça. Funciona com os `.webp` de
+  figurinhas do WhatsApp salvas no aparelho.
+
+Sem dependências e sem etapa de build: HTML, CSS e ES modules servidos como
+arquivos estáticos.
+
+## Rodar local
+
+Módulos ES não carregam via `file://` — precisa de um servidor HTTP:
+
+```bash
+npx serve .
+```
+
+## Testes
+
+```bash
+npm test
+```
+
+Roda com o `node:test` embutido, sem instalar nada. O motor e a IA são módulos
+puros (sem DOM), então rodam direto no Node. O teste do difícil é exaustivo:
+percorre toda partida alcançável e falha se a IA perder uma única vez.
+
+## Estrutura
+
+| Caminho | Responsabilidade |
+|---|---|
+| `src/engine.js` | Regras puras: tabuleiro, jogadas legais, vitória, empate |
+| `src/ai.js` | Adversário nas três dificuldades |
+| `src/ui.js` | Tela, toque/teclado, orquestração da partida |
+| `src/pieces.js` | Peças: imagem por lado, processamento e persistência |
+| `assets/pieces/manifest.json` | Catálogo de figurinhas embutidas (vazio ⇒ glifos X/O) |
+
+`manifest.json` com `options` vazio é estado **válido**: o jogo abre jogável com
+os glifos X e O. Nenhuma figurinha embutida é pré-requisito para funcionar.

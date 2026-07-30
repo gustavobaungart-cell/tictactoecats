@@ -1,0 +1,10 @@
+{
+  "name": "tictactoecats",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Jogo da velha web com figurinhas no lugar de X e O",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "note": "Catalogo de figurinhas embutidas. options[] vazio faz o jogo cair no glifo X/O -- e isso e um estado valido e suportado, nao um erro. Popular este arquivo e a unica mudanca necessaria para shipar (ou deixar de shipar) figurinhas com o repo.",
+  "bundled": {
+    "X": {
+      "label": "Carol",
+      "default": null,
+      "options": []
+    },
+    "O": {
+      "label": "Gato",
+      "default": null,
+      "options": []
+    }
+  }
+}
